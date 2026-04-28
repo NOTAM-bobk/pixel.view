@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pexels Explorer - Neo-Brutalist Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+        
+        :root {
+            --brutal-black: #000000;
+            --brutal-white: #ffffff;
+            --brutal-yellow: #FEFF00;
+            --brutal-cyan: #00F0FF;
+            --brutal-emerald: #00FF85;
+            --brutal-pink: #FF00E5;
+            --brutal-shadow: 6px 6px 0px 0px rgba(0,0,0,1);
+            --brutal-shadow-hover: 2px 2px 0px 0px rgba(0,0,0,1);
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f0f0;
+            color: var(--brutal-black);
+        }
+
+        .brutal-border { border: 3px solid var(--brutal-black); }
+
+        .brutal-card {
+            background: var(--brutal-white);
+            border: 3px solid var(--brutal-black);
+            box-shadow: var(--brutal-shadow);
+            transition: all 0.15s ease-out;
+        }
+
+        .brutal-btn {
+            background: var(--brutal-yellow);
+            border: 3px solid var(--brutal-black);
+            box-shadow: var(--brutal-shadow);
+            font-weight: 900;
+            text-transform: uppercase;
+            transition: all 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .brutal-btn:hover {
+            transform: translate(2px, 2px);
+            box-shadow: var(--brutal-shadow-hover);
+        }
+
+        .brutal-btn:active {
+            transform: translate(4px, 4px);
+            box-shadow: none;
+        }
+
+        .image-card {
+            break-inside: avoid;
+            margin-bottom: 2rem;
+        }
+
+        .masonry-grid {
+            column-count: 1;
+            column-gap: 2rem;
+        }
+        @media (min-width: 640px) { .masonry-grid { column-count: 2; } }
+        @media (min-width: 1024px) { .masonry-grid { column-count: 3; } }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        input::placeholder { color: #555; }
+        
+        select {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1em;
+        }
+
+        .active-tab {
+            background-color: var(--brutal-black) !important;
+            color: var(--brutal-white) !important;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <!-- Header Section -->
+    <header class="max-w-[1600px] mx-auto mb-12">
+        <div class="flex flex-col lg:flex-row gap-6 items-stretch">
+            <!-- Logo Box -->
+            <div class="brutal-card bg-emerald-400 p-6 flex items-center justify-center min-w-[280px]">
+                <h1 class="text-4xl font-black italic tracking-tighter flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                    PEXEL.VIEW
+                </h1>
+            </div>
+
+            <!-- Search Bar -->
+            <form id="searchForm" class="flex-1 brutal-card flex items-stretch">
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    placeholder="SEARCH PHOTOS OR VIDEOS..." 
+                    class="flex-1 bg-transparent px-6 py-4 text-xl font-bold outline-none uppercase"
+                >
+                <button type="submit" class="bg-cyan-400 border-l-3 border-black px-8 hover:bg-cyan-300 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                </button>
+            </form>
+
+            <!-- Favorites Toggle -->
+            <button onclick="toggleFavoritesView()" id="favToggle" class="brutal-btn bg-pink-400 px-6 min-w-[150px]">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="black" stroke-width="2"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                SAVED
+            </button>
+        </div>
+
+        <!-- Mode & Filter Bar -->
+        <div class="mt-8 flex flex-wrap gap-4 items-center">
+            <div class="flex brutal-card bg-white p-1">
+                <button onclick="setMode('photos')" id="modePhotos" class="px-6 py-2 font-black uppercase text-sm active-tab transition-all">Photos</button>
+                <button onclick="setMode('videos')" id="modeVideos" class="px-6 py-2 font-black uppercase text-sm transition-all">Videos</button>
+            </div>
+
+            <select id="orientationFilter" class="brutal-card px-4 py-2 font-black uppercase text-sm cursor-pointer outline-none min-w-[180px]">
+                <option value="">Orientation: All</option>
+                <option value="landscape">Landscape</option>
+                <option value="portrait">Portrait</option>
+                <option value="square">Square</option>
+            </select>
+
+            <select id="sizeFilter" class="brutal-card px-4 py-2 font-black uppercase text-sm cursor-pointer outline-none min-w-[180px]">
+                <option value="">Size: Any</option>
+                <option value="large">Large</option>
+                <option value="medium">Medium</option>
+                <option value="small">Small</option>
+            </select>
+
+            <div id="colorPicker" class="flex gap-2 brutal-card p-2 bg-white no-scrollbar overflow-x-auto">
+                <button onclick="setColorFilter('')" class="px-3 py-1 font-black text-xs uppercase border-2 border-black hover:bg-black hover:text-white transition-all">All</button>
+                <button onclick="setColorFilter('red')" class="w-6 h-6 border-2 border-black bg-red-500"></button>
+                <button onclick="setColorFilter('green')" class="w-6 h-6 border-2 border-black bg-emerald-500"></button>
+                <button onclick="setColorFilter('blue')" class="w-6 h-6 border-2 border-black bg-blue-500"></button>
+                <button onclick="setColorFilter('yellow')" class="w-6 h-6 border-2 border-black bg-yellow-400"></button>
+                <button onclick="setColorFilter('white')" class="w-6 h-6 border-2 border-black bg-white"></button>
+                <button onclick="setColorFilter('black')" class="w-6 h-6 border-2 border-black bg-black"></button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Content Area -->
+    <main class="max-w-[1600px] mx-auto">
+        <div id="statusMessage" class="hidden brutal-card p-6 mb-8 text-center text-xl font-black uppercase tracking-wider"></div>
+
+        <div class="mb-10">
+            <h2 id="viewTitle" class="text-6xl font-black uppercase tracking-tighter mb-2">Curated</h2>
+            <div class="h-2 w-32 bg-black mb-4"></div>
+            <p id="viewSubtitle" class="text-xl font-bold uppercase text-gray-600">High energy visuals for your collection.</p>
+        </div>
+
+        <div id="loadingGrid" class="hidden masonry-grid">
+            <div class="image-card h-80 brutal-card bg-gray-200 animate-pulse"></div>
+            <div class="image-card h-96 brutal-card bg-gray-200 animate-pulse"></div>
+            <div class="image-card h-64 brutal-card bg-gray-200 animate-pulse"></div>
+        </div>
+
+        <div id="resultsGrid" class="masonry-grid"></div>
+        
+        <div id="loadMoreContainer" class="hidden flex justify-center py-20">
+            <button id="loadMoreBtn" class="brutal-btn px-12 py-6 text-2xl">
+                Load More Content
+            </button>
+        </div>
+    </main>
+
+    <!-- Detail Modal -->
+    <div id="detailsModal" class="fixed inset-0 z-[70] bg-white hidden overflow-y-auto p-4 md:p-8">
+        <div class="max-w-[1600px] mx-auto">
+            <div class="flex justify-between items-center mb-8">
+                <div id="typeBadge" class="brutal-card bg-cyan-400 px-4 py-2 font-black uppercase">Viewing Asset</div>
+                <button onclick="closeDetails()" class="brutal-btn bg-red-500 w-12 h-12 flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+
+            <div class="flex flex-col lg:flex-row gap-8">
+                <div id="mediaContainer" class="flex-1 brutal-card bg-black p-4 flex items-center justify-center min-h-[60vh]">
+                    <!-- Image or Video will be injected here -->
+                </div>
+
+                <div class="w-full lg:w-[400px] flex flex-col gap-6">
+                    <div class="brutal-card p-8 bg-yellow-400">
+                        <h4 class="text-xs font-black uppercase underline mb-2">Creator</h4>
+                        <p id="detailPhotographer" class="text-3xl font-black uppercase tracking-tighter mb-6"></p>
+                        
+                        <div class="flex flex-col gap-4">
+                            <button id="saveBtn" class="brutal-btn bg-pink-400 py-6 text-xl">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                                Save to Favorites
+                            </button>
+                            <a id="detailDownload" href="" target="_blank" class="brutal-btn bg-emerald-400 py-4 text-center">Download Asset</a>
+                            <a id="detailProfile" href="" target="_blank" class="brutal-btn bg-white py-4 text-center text-sm">Creator Profile</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const PEXELS_KEY = 'BPnIuOPSsOCnYFYLG75dIdMhet6hW9sOYfyaj3StxLQZ3gWTlvVeB3dw';
+        const API_URL = 'https://api.pexels.com/v1';
+        
+        let state = {
+            query: '',
+            page: 1,
+            orientation: '',
+            size: '',
+            color: '',
+            mode: 'photos', // 'photos' or 'videos'
+            isFavView: false
+        };
+
+        let favorites = JSON.parse(localStorage.getItem('pexels_favs') || '[]');
+
+        const resultsGrid = document.getElementById('resultsGrid');
+        const loadingGrid = document.getElementById('loadingGrid');
+        const viewTitle = document.getElementById('viewTitle');
+        const loadMoreContainer = document.getElementById('loadMoreContainer');
+        const searchInput = document.getElementById('searchInput');
+
+        window.onload = () => fetchPhotos();
+
+        function setMode(m) {
+            state.mode = m;
+            state.isFavView = false;
+            document.getElementById('modePhotos').classList.toggle('active-tab', m === 'photos');
+            document.getElementById('modeVideos').classList.toggle('active-tab', m === 'videos');
+            document.getElementById('colorPicker').style.display = m === 'videos' ? 'none' : 'flex';
+            fetchPhotos(true);
+        }
+
+        function toggleFavoritesView() {
+            state.isFavView = !state.isFavView;
+            document.getElementById('favToggle').classList.toggle('active-tab', state.isFavView);
+            if (state.isFavView) {
+                renderFavorites();
+            } else {
+                fetchPhotos(true);
+            }
+        }
+
+        function renderFavorites() {
+            resultsGrid.innerHTML = '';
+            viewTitle.textContent = "Saved Gallery";
+            loadMoreContainer.classList.add('hidden');
+            if (favorites.length === 0) {
+                showStatus('YOUR GALLERY IS EMPTY', 'error');
+            } else {
+                // Filter favorites by current mode
+                const filtered = favorites.filter(f => f.type === state.mode);
+                renderImages(filtered);
+            }
+        }
+
+        function setColorFilter(color) {
+            state.color = color;
+            fetchPhotos(true);
+        }
+
+        document.getElementById('orientationFilter').onchange = (e) => {
+            state.orientation = e.target.value;
+            fetchPhotos(true);
+        };
+
+        document.getElementById('sizeFilter').onchange = (e) => {
+            state.size = e.target.value;
+            fetchPhotos(true);
+        };
+
+        document.getElementById('searchForm').onsubmit = (e) => {
+            e.preventDefault();
+            state.query = searchInput.value.trim();
+            state.isFavView = false;
+            fetchPhotos(true);
+        };
+
+        async function fetchPhotos(isNewSearch = false) {
+            if (isNewSearch) {
+                state.page = 1;
+                resultsGrid.innerHTML = '';
+            }
+
+            loadingGrid.classList.remove('hidden');
+            loadMoreContainer.classList.add('hidden');
+            
+            viewTitle.textContent = state.query || (state.mode === 'photos' ? 'Curated Photos' : 'Popular Videos');
+
+            try {
+                let baseUrl = state.mode === 'photos' ? API_URL : 'https://api.pexels.com/videos';
+                let endpoint = state.query ? `${baseUrl}/search` : (state.mode === 'photos' ? `${baseUrl}/curated` : `${baseUrl}/popular`);
+                
+                let params = new URLSearchParams({
+                    page: state.page,
+                    per_page: 24
+                });
+
+                if (state.query) params.append('query', state.query);
+                if (state.orientation) params.append('orientation', state.orientation);
+                if (state.size) params.append('size', state.size);
+                if (state.color && state.mode === 'photos') params.append('color', state.color);
+
+                const response = await fetch(`${endpoint}?${params.toString()}`, {
+                    headers: { Authorization: PEXELS_KEY }
+                });
+
+                if (!response.ok) throw new Error('DATA STREAM INTERRUPTED');
+
+                const data = await response.json();
+                const items = state.mode === 'photos' ? data.photos : data.videos;
+                
+                // Uniform mapping for easier rendering
+                const mappedItems = items.map(item => ({
+                    id: item.id,
+                    type: state.mode,
+                    photographer: item.photographer || item.user.name,
+                    photographer_url: item.photographer_url || item.user.url,
+                    preview: state.mode === 'photos' ? item.src.large : item.image,
+                    full: state.mode === 'photos' ? item.src.large2x : item.video_files[0].link,
+                    download: state.mode === 'photos' ? item.src.original : item.video_files[0].link,
+                    width: item.width,
+                    height: item.height,
+                    alt: item.alt || 'Video'
+                }));
+
+                renderImages(mappedItems);
+                
+                if (items.length > 0) {
+                    loadMoreContainer.classList.remove('hidden');
+                } else if (state.page === 1) {
+                    showStatus('ZERO RESULTS FOUND', 'error');
+                }
+            } catch (err) {
+                showStatus(err.message, 'error');
+            } finally {
+                loadingGrid.classList.add('hidden');
+            }
+        }
+
+        function renderImages(items) {
+            items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'image-card brutal-card p-2 bg-white cursor-pointer';
+                
+                card.innerHTML = `
+                    <div class="relative overflow-hidden group">
+                        <img 
+                            src="${item.preview}" 
+                            alt="${item.alt}" 
+                            class="w-full h-auto brutal-border"
+                            loading="lazy"
+                        >
+                        ${item.type === 'videos' ? `
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <div class="bg-white brutal-border p-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="black"><path d="M8 5v14l11-7z"/></svg>
+                                </div>
+                            </div>
+                        ` : ''}
+                        <div class="absolute inset-0 bg-black opacity-0 group-hover:opacity-10 transition-opacity"></div>
+                    </div>
+                    <div class="mt-4 flex justify-between items-center px-2 pb-2">
+                        <span class="font-black uppercase text-xs tracking-tighter truncate max-w-[70%]">${item.photographer}</span>
+                        <div class="w-4 h-4 ${item.type === 'videos' ? 'bg-cyan-400' : 'bg-black'} brutal-border"></div>
+                    </div>
+                `;
+                
+                card.onclick = () => openDetails(item);
+                resultsGrid.appendChild(card);
+            });
+        }
+
+        function openDetails(item) {
+            const modal = document.getElementById('detailsModal');
+            const mediaContainer = document.getElementById('mediaContainer');
+            const saveBtn = document.getElementById('saveBtn');
+            const isSaved = favorites.some(f => f.id === item.id);
+
+            document.getElementById('typeBadge').textContent = `VIEWING ${item.type.toUpperCase()}`;
+            document.getElementById('detailPhotographer').textContent = item.photographer;
+            document.getElementById('detailDownload').href = item.download;
+            document.getElementById('detailProfile').href = item.photographer_url;
+
+            // Handle Save State
+            saveBtn.innerHTML = isSaved ? 
+                `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg> SAVED` : 
+                `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg> SAVE TO FAVORITES`;
+
+            saveBtn.onclick = () => toggleFavorite(item);
+
+            if (item.type === 'photos') {
+                mediaContainer.innerHTML = `<img src="${item.full}" class="max-w-full h-auto brutal-border">`;
+            } else {
+                mediaContainer.innerHTML = `
+                    <video controls autoplay loop class="max-w-full brutal-border">
+                        <source src="${item.full}" type="video/mp4">
+                    </video>
+                `;
+            }
+
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function toggleFavorite(item) {
+            const index = favorites.findIndex(f => f.id === item.id);
+            if (index > -1) {
+                favorites.splice(index, 1);
+            } else {
+                favorites.push(item);
+            }
+            localStorage.setItem('pexels_favs', JSON.stringify(favorites));
+            openDetails(item); // Refresh UI
+            if (state.isFavView) renderFavorites();
+        }
+
+        function closeDetails() {
+            document.getElementById('detailsModal').classList.add('hidden');
+            document.getElementById('mediaContainer').innerHTML = '';
+            document.body.style.overflow = 'auto';
+        }
+
+        function showStatus(msg, type) {
+            const el = document.getElementById('statusMessage');
+            el.textContent = msg;
+            el.className = `brutal-card p-6 mb-8 text-center text-xl font-black uppercase tracking-wider ${
+                type === 'error' ? 'bg-red-500 text-white' : 'bg-emerald-400'
+            }`;
+            el.classList.remove('hidden');
+            setTimeout(() => el.classList.add('hidden'), 4000);
+        }
+
+        document.getElementById('loadMoreBtn').onclick = () => {
+            state.page++;
+            fetchPhotos(false);
+        };
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeDetails();
+        });
+    </script>
+</body>
+</html>
